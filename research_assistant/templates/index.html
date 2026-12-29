@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ question or "Research assistant" }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{{ 'answered' if result else 'start' }}">
+
+{% macro ask_form() %}
+<form class="ask" action="{{ url_for('ask') }}" method="post">
+  <label for="question">Ask about AI coding assistants and productivity</label>
+  <div class="ask-row">
+    <textarea id="question" name="question" rows="1" maxlength="{{ max_question }}" required placeholder="Type a question"
+      {% if not result %}autofocus{% endif %}>{{ question }}</textarea>
+    <button type="submit">Ask</button>
+  </div>
+  <p class="hint">A new question costs about half a cent. Saved ones are free.</p>
+  <p class="working" role="status" hidden><span>Reading the papers and checking each claim. This can take a minute.</span></p>
+</form>
+{% endmacro %}
+
+<header>
+  {% if result %}<a class="home" href="{{ url_for('start') }}">All questions</a>{% endif %}
+  {{ ask_form() }}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+</header>
+
+{% if not result %}
+<main class="intro">
+  <p class="promise">Every claim in an answer comes with <mark>the exact words it rests on</mark>, and a second check of whether those words support it.</p>
+  <h2>Questions to try</h2>
+  <ul class="examples">
+    {% for text, saved in examples %}
+    <li>
+      {% if saved %}<a href="{{ url_for('start', q=text) }}">{{ text }}</a><span>Saved</span>
+      {% else %}<button type="button" data-question="{{ text }}">{{ text }}</button>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</main>
+{% else %}
+<main class="result">
+  <div class="findings">
+    {% if result.total %}
+    <p class="tally">
+      {{ result.total }} claim{{ "" if result.total == 1 else "s" }} checked against {{ "its passage" if result.total == 1 else "their passages" }}:
+      {% for css, label, count in result.tally %}<b class="{{ css }}">{{ count }} {{ label }}</b>{{ ", " if not loop.last else "." }}{% endfor %}
+      The summary above each group is not checked.
+    </p>
+    {% else %}
+    <p class="tally">The passages searched don't answer this question, so there are no claims.</p>
+    {% endif %}
+    {% if result.unchecked %}
+    <form class="again" action="{{ url_for('ask') }}" method="post">
+      <input type="hidden" name="question" value="{{ question }}">
+      <button type="submit">Check the {{ result.unchecked }} unchecked</button>
+    </form>
+    {% endif %}
+
+    {% for group in result.groups %}
+    <section class="group {{ group.kind }}">
+      <h2>{{ group.label }}</h2>
+      {% if group.summary %}<p class="summary">{{ group.summary }}</p>{% endif %}
+      {% if group.summary and group.weak %}<p class="careful">Read this summary with care: {{ group.weak }} of its {{ group.cards|length }} claims {{ "was" if group.weak == 1 else "were" }} not fully supported.</p>{% endif %}
+      <ol>
+        {% for card in group.cards %}
+        <li class="claim {{ card.css }}">
+          <button type="button" aria-expanded="false" aria-controls="{{ card.id }}">
+            <span class="from">{{ card.source.short or card.passage_id }}</span>
+            <span class="text">{{ card.claim }}</span>
+            <span class="verdict">{{ card.verdict }}</span>
+          </button>
+          {% if card.css in ("partly", "bad") %}<p class="reason">{{ card.reason }}</p>{% endif %}
+          <article id="{{ card.id }}" class="passage" tabindex="-1" hidden>
+            <h3>{{ card.source.title or "Unknown source" }}</h3>
+            <p class="where">{{ card.section }}</p>
+            <div class="words">{{ card.parts[0] }}{% if card.parts[1] %}<mark>{{ card.parts[1] }}</mark>{% endif %}{{ card.parts[2] }}</div>
+            {% if not card.parts[1] %}<p class="missing">The quote is not in this passage: “{{ card.quote }}”</p>{% endif %}
+            <p class="checker {{ card.css }}"><b>{{ card.verdict }}.</b> {{ card.reason }}</p>
+            <p class="link">{% if card.source.url %}<a href="{{ card.source.url }}" target="_blank" rel="noopener noreferrer">Open the paper on arXiv</a>{% endif %}
+              <span>{{ card.source.licence }}, passage {{ card.passage_id }}</span></p>
+          </article>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+
+    {% if result.gaps %}
+    <section class="group gaps">
+      <h2>Not found in the passages searched</h2>
+      <ul>{% for gap in result.gaps %}<li>{{ gap }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if result.problems %}
+    <section class="group problems">
+      <h2>Mistakes in how the answer was put together</h2>
+      <ul>{% for problem in result.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+  {% if result.total %}<aside id="reader" aria-label="Source passage"></aside>{% endif %}
+</main>
+{% endif %}
+
+<footer>
+  <p>Answers use only {{ papers }} papers. The checker can be wrong, so read the passage before you rely on a claim.</p>
+  <p>${{ "%.2f"|format(spent) }} of ${{ "%.0f"|format(budget) }} spent</p>
+</footer>
+</body>
+</html>

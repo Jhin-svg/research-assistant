@@ -1,6 +1,7 @@
 [
   {
     "id": "metr-2025",
+    "short": "METR trial",
     "arxiv_id": "2507.09089",
     "version": "v2",
     "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
@@ -10,6 +11,7 @@
   },
   {
     "id": "google-2024",
+    "short": "Google trial",
     "arxiv_id": "2410.12944",
     "version": "v2",
     "title": "How much does AI impact development speed?",
@@ -19,6 +21,7 @@
   },
   {
     "id": "cursor-2026",
+    "short": "Cursor study",
     "arxiv_id": "2511.04427",
     "version": "v3",
     "title": "Speed at the Cost of Quality: How Cursor AI Increases Short-Term Velocity and Long-Term Complexity in Open-Source Projects",
@@ -28,6 +31,7 @@
   },
   {
     "id": "agents-2026",
+    "short": "Coding agents study",
     "arxiv_id": "2601.13597",
     "version": "v2",
     "title": "AI IDEs or Autonomous Agents? Measuring the Impact of Coding Agents on Software Development",
@@ -37,6 +41,7 @@
   },
   {
     "id": "agile-2026",
+    "short": "Agile teams study",
     "arxiv_id": "2602.13766",
     "version": null,
     "title": "Impacts of Generative AI on Agile Teams' Productivity: A Multi-Case Longitudinal Study",
@@ -46,6 +51,7 @@
   },
   {
     "id": "review-2026",
+    "short": "Review of 45 studies",
     "arxiv_id": "2611.21632",
     "version": null,
     "title": "Fragmented Markers, Mixed Results: A Systematic Review of AI Coding Assistants and Developer Productivity",
@@ -55,6 +61,7 @@
   },
   {
     "id": "security-files-2025",
+    "short": "AI file security study",
     "arxiv_id": "2510.26103",
     "version": "v1",
     "title": "Security Vulnerabilities in AI-Generated Code: A Large-Scale Analysis of Public GitHub Repositories",
@@ -64,6 +71,7 @@
   },
   {
     "id": "security-copilot-2023",
+    "short": "Copilot security study",
     "arxiv_id": "2310.02059",
     "version": "v4",
     "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
@@ -73,6 +81,7 @@
   },
   {
     "id": "copilot-nav-2025",
+    "short": "NAV IT Copilot study",
     "arxiv_id": "2509.20353",
     "version": "v2",
     "title": "Developer Productivity With and Without GitHub Copilot: A Longitudinal Mixed-Methods Case Study",
@@ -82,6 +91,7 @@
   },
   {
     "id": "skills-2026",
+    "short": "Skills study",
     "arxiv_id": "2601.20245",
     "version": "v1",
     "title": "How AI Impacts Skill Formation",

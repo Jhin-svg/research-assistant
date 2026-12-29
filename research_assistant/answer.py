@@ -106,13 +106,24 @@ def make_prompt(question, passages, titles):
             + json.dumps(data, ensure_ascii=False, indent=1))
 
 
-def answer_question(question, index, client=None):
-    """Return the filled-in form. Saved answers are reused for free."""
+def prepare(question, index):
+    """The passages, the prompt, and the file where this exact answer would be saved."""
     passages = index.search(question)
     titles = {s["id"]: s["title"] for s in load_sources()}
     prompt = make_prompt(question, passages, titles)
     settings = json.dumps([llm.FAST, SYSTEM, SCHEMA, prompt])
-    path = ANSWERS / (hashlib.sha256(settings.encode()).hexdigest()[:16] + ".json")
+    return passages, prompt, ANSWERS / (hashlib.sha256(settings.encode()).hexdigest()[:16] + ".json")
+
+
+def saved_answer(question, index):
+    """The saved answer, or None. Never calls the model."""
+    path = prepare(question, index)[2]
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def answer_question(question, index, client=None):
+    """Return the filled-in form. Saved answers are reused for free."""
+    passages, prompt, path = prepare(question, index)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     if passages:
@@ -131,10 +142,22 @@ LABELS = {"premise": "PROBLEM WITH THE QUESTION", "disagree": "SOURCES DISAGREE"
           "agree": "SOURCES AGREE", "single": "ONE SOURCE ONLY"}
 
 
+def grouped(answer):
+    """Findings in display order as (kind, summary, claims). Claims that the model forgot
+    to group come last with kind None, so that none are hidden."""
+    claims = {c["number"]: c for c in answer["claims"]}
+    groups, used = [], set()
+    for finding in sorted(answer["findings"], key=lambda f: KINDS.index(f["kind"])):
+        numbers = finding["claim_numbers"]
+        groups.append((finding["kind"], finding["summary"], [claims[n] for n in numbers if n in claims]))
+        used.update(numbers)
+    left_over = [claim for number, claim in claims.items() if number not in used]
+    return groups + ([(None, "", left_over)] if left_over else [])
+
+
 def show(answer, checks):
     """The answer as text. checks comes from check.check_claims."""
     links = {s["id"]: s["url"] for s in load_sources()}
-    claims = {c["number"]: c for c in answer["claims"]}
 
     def show_claim(claim):
         link = links.get(claim["passage_id"].split(":")[0], "unknown source")
@@ -146,19 +169,12 @@ def show(answer, checks):
                 f"      {claim['passage_id']}  {link}")
 
     lines = [f"\nQ: {answer['question']}"]
-    used = set()
-    for finding in sorted(answer["findings"], key=lambda f: KINDS.index(f["kind"])):
-        lines.append(f"\n{LABELS[finding['kind']]}: {finding['summary']}")
-        numbers = [n for n in finding["claim_numbers"] if n in claims]
-        failed = [str(n) for n in numbers if checks[n]["verdict"] != check.SUPPORTED]
-        if failed:
+    for kind, summary, claims in grouped(answer):
+        lines.append(f"\n{LABELS[kind]}: {summary}" if kind else "\nCLAIMS NOT IN ANY FINDING:")
+        failed = [str(c["number"]) for c in claims if checks[c["number"]]["verdict"] != check.SUPPORTED]
+        if kind and failed:
             lines.append(f"  !! Be careful: this relies on claims that failed the check: {', '.join(failed)}")
-        lines += [show_claim(claims[n]) for n in numbers]
-        used.update(finding["claim_numbers"])
-    left_over = [claim for number, claim in claims.items() if number not in used]
-    if left_over:  # never hide a claim the model forgot to group
-        lines.append("\nCLAIMS NOT IN ANY FINDING:")
-        lines += [show_claim(claim) for claim in left_over]
+        lines += [show_claim(claim) for claim in claims]
     lines += [f"\nNOT FOUND IN THE PASSAGES SEARCHED: {gap}" for gap in answer["gaps"]]
     lines += [f"\nWARNING: {problem}" for problem in answer["problems"]]
     lines.append("\nClaims were checked against their passages. The summaries above them were not.")

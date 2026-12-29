@@ -32,6 +32,7 @@ python -m research_assistant.passages    # split them into passages
 ## Use
 
 ```
+python -m research_assistant.web                       # the web page, at http://127.0.0.1:8321
 python -m research_assistant.search "your question"
 python -m research_assistant.answer "your question"    # uses the API
 python -m research_assistant.check              # try the checker on planted examples, uses the API
@@ -42,6 +43,10 @@ python -m pytest
 ```
 
 Answers are saved, so repeating a question is free. Model calls stop when the project has spent $10.
+
+The web page runs only on your own computer. Opening a page never calls the model, only
+pressing a button does. It refuses requests from other websites, keeps the API key on the
+server side, and shows text from papers and models as plain text.
 
 ## Search experiments
 
