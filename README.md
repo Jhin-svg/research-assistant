@@ -5,7 +5,7 @@ nothing, and checks that each citation supports its claim.
 
 **Topic:** Do AI coding assistants make developers more productive?
 
-**Status:** sources and draft test questions. No application code yet.
+**Status:** keyword search works and is measured. No model calls yet.
 
 ## Planned pipeline
 
@@ -16,10 +16,29 @@ nothing, and checks that each citation supports its claim.
    passage, and judges whether the claim is supported.
 5. **Show:** unsupported claims are removed or clearly marked.
 
+## Setup
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m research_assistant.download    # get the papers from arXiv
+python -m research_assistant.passages    # split them into passages
+```
+
+## Use
+
+```
+python -m research_assistant.search "your question"
+python -m research_assistant.evaluate_search    # score search on the tuning questions
+python -m pytest
+```
+
 ## Data
 
 - `data/sources.json`: the 10 papers, with links and licences. Paper text is
   downloaded locally and is not stored in this repository.
 - `data/questions.json`: 15 test questions. Those with `"split": "test"` are kept
-  for final testing and are not used for tuning. Expected answers are drafts until
-  `checked_against_paper` is `true`.
+  for final testing and are not used for tuning. `evidence` lists quotes from each
+  paper that would answer the question. Questions with no evidence are ones the
+  papers don't answer.

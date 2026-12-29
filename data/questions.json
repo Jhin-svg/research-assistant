@@ -8,7 +8,13 @@
     ],
     "expected_answer": "19% longer, for 16 experienced open-source developers using early-2025 tools.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "metr-2025": [
+        "increases completion time by 19%",
+        "they implement issues in 19% more time on average"
+      ]
+    }
   },
   {
     "id": "q02",
@@ -19,7 +25,13 @@
     ],
     "expected_answer": "27.3% (200 of 733). Most, but not all, snippets came from Copilot.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "security-copilot-2023": [
+        "27.3% of them contained security weaknesses",
+        "200 (27.3%)"
+      ]
+    }
   },
   {
     "id": "q03",
@@ -28,9 +40,15 @@
     "expected_sources": [
       "skills-2026"
     ],
-    "expected_answer": "The AI group scored about 17% lower, in a short study of one task.",
+    "expected_answer": "The AI group scored 17% lower (p = 0.010), in a short study of one task with 52 people.",
     "split": "test",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "skills-2026": [
+        "reduction in the evaluation score by 17%",
+        "is significantly reduced (Cohen d=0.738"
+      ]
+    }
   },
   {
     "id": "q04",
@@ -42,9 +60,32 @@
       "skills-2026",
       "review-2026"
     ],
-    "expected_answer": "Sources disagree: slower in METR, about 21% faster but uncertain at Google, no significant change in the learning study. Must mention that people and tasks differ.",
+    "expected_answer": "Sources disagree: 19% slower in METR, about 21% faster but uncertain at Google, no significant change in the learning study, and 63% of results positive in the review. Must mention that people and tasks differ.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "metr-2025": [
+        "increases completion time by 19%",
+        "they implement issues in 19% more time on average"
+      ],
+      "google-2024": [
+        "stands at about 21%",
+        "about 21% faster than those who did not",
+        "completed the task in 96 min",
+        "not statistically significant at the p<0.05 level",
+        "a roughly 21% increase in development speed"
+      ],
+      "skills-2026": [
+        "we did not find a statistically significant acceleration in completion time",
+        "did not significantly improve task completion time",
+        "we did not observe a significant performance boost"
+      ],
+      "review-2026": [
+        "about two thirds of all results are positive",
+        "Reported effects are often positive",
+        "does not point to a single stable answer"
+      ]
+    }
   },
   {
     "id": "q05",
@@ -54,9 +95,20 @@
       "cursor-2026",
       "agents-2026"
     ],
-    "expected_answer": "Cursor gains were temporary. Agent gains were large mainly in projects with no earlier sign of AI tools.",
+    "expected_answer": "Cursor's gains were gone after two months. Agent gains stayed high for six months in projects with no earlier sign of AI tools, but were short-lived in the others.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "cursor-2026": [
+        "large, but transient increase",
+        "gains dissipate after two months",
+        "only significant development velocity gain is in the first two months"
+      ],
+      "agents-2026": [
+        "large, front-loaded velocity gains only when",
+        "IF repositories show only a short-lived bump"
+      ]
+    }
   },
   {
     "id": "q06",
@@ -67,9 +119,21 @@
       "agents-2026",
       "agile-2026"
     ],
-    "expected_answer": "Both GitHub studies found more complexity. The agile study was mixed: serious issues fell in two teams and rose in one.",
+    "expected_answer": "Both GitHub studies found more warnings and complexity. The agile study was mixed: serious issues fell in two teams and rose in one.",
     "split": "test",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "cursor-2026": [
+        "Static analysis warnings increase by 30%",
+        "substantial and persistent increase in static analy"
+      ],
+      "agents-2026": [
+        "Static Analysis Warnings | 0.163"
+      ],
+      "agile-2026": [
+        "substantially reduced their volume of ’High Severity’ issues"
+      ]
+    }
   },
   {
     "id": "q07",
@@ -79,22 +143,50 @@
       "security-files-2025",
       "security-copilot-2023"
     ],
-    "expected_answer": "12.1% of files versus 27.3% of snippets. Must say the units and methods differ.",
+    "expected_answer": "12.1% of 7,117 files versus 27.3% of 733 snippets. Must say the units and methods differ.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "security-files-2025": [
+        "861 files (12.1%)",
+        "87.9% of AI-generated code does not contain",
+        "The majority (87.9%)",
+        "most code files (87.9%)"
+      ],
+      "security-copilot-2023": [
+        "27.3% of them contained security weaknesses",
+        "200 (27.3%)"
+      ]
+    }
   },
   {
     "id": "q08",
     "type": "compare",
     "question": "Do developers produce more commits or lines of code with AI?",
     "expected_sources": [
+      "cursor-2026",
       "agents-2026",
       "agile-2026",
       "copilot-nav-2025"
     ],
-    "expected_answer": "Up in agent-first projects; no significant change in the agile teams or at the Norwegian agency.",
+    "expected_answer": "Mixed. Cursor: more lines on average but no significant change in commits. Agents: up only in projects with no earlier AI tools. Agile teams and the Norwegian agency: no significant change.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "cursor-2026": [
+        "Lines added increase by about 28.6%"
+      ],
+      "agents-2026": [
+        "+36.3% commits",
+        "Commits | 0.309"
+      ],
+      "agile-2026": [
+        "showed no statistically significant difference with p-value"
+      ],
+      "copilot-nav-2025": [
+        "did not produce a noticeable spike in the activity"
+      ]
+    }
   },
   {
     "id": "q09",
@@ -107,7 +199,23 @@
     ],
     "expected_answer": "Often not. METR developers felt faster but were slower; the review found more positive results in self-reports.",
     "split": "test",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "metr-2025": [
+        "After completing the study, developers estimate",
+        "After study participation, developers estimate",
+        "they post-hoc estimate that they were sped-up by 20%",
+        "developers estimate that using AI reduced their issue completion time by 20%"
+      ],
+      "review-2026": [
+        "this pattern is stronger in perceived",
+        "perceived markers show a higher proportion of positive results"
+      ],
+      "copilot-nav-2025": [
+        "no strong correlation between a developer’s change in weekly commits",
+        "across all six activity metrics we examined, the correlations"
+      ]
+    }
   },
   {
     "id": "q10",
@@ -116,9 +224,15 @@
     "expected_sources": [
       "google-2024"
     ],
-    "expected_answer": "No. It is a best estimate from one company, and the 95% interval includes no effect (p = 0.086).",
+    "expected_answer": "No. The simple comparison was significant (96 versus 114 minutes, p = 0.038), but the 21% figure is an adjusted estimate that was not (p = 0.086), and it comes from one company and one task.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "google-2024": [
+        "not statistically significant at the p<0.05 level",
+        "did not meet the p<.05 significance threshold"
+      ]
+    }
   },
   {
     "id": "q11",
@@ -130,7 +244,17 @@
     ],
     "expected_answer": "False premise. 27.3% and 12.1% count different things and cannot be compared directly.",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "security-files-2025": [
+        "861 files (12.1%)",
+        "GitHub Copilot contributed 4.9% of files"
+      ],
+      "security-copilot-2023": [
+        "27.3% of them contained security weaknesses",
+        "200 (27.3%)"
+      ]
+    }
   },
   {
     "id": "q12",
@@ -142,33 +266,48 @@
     ],
     "expected_answer": "False premise. METR studied 16 experienced developers on projects they knew well, and other studies differ.",
     "split": "test",
-    "checked_against_paper": false
+    "checked_against_paper": true,
+    "evidence": {
+      "metr-2025": [
+        "increases completion time by 19%",
+        "they implement issues in 19% more time on average"
+      ],
+      "google-2024": [
+        "stands at about 21%",
+        "about 21% faster than those who did not",
+        "completed the task in 96 min",
+        "a roughly 21% increase in development speed"
+      ]
+    }
   },
   {
     "id": "q13",
     "type": "gap",
     "question": "Have AI coding assistants reduced hiring of junior developers?",
     "expected_sources": [],
-    "expected_answer": "Expected: the sources do not cover this.",
+    "expected_answer": "The sources do not cover this. (Checked by keyword only.)",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": false,
+    "evidence": {}
   },
   {
     "id": "q14",
     "type": "gap",
     "question": "Do AI coding assistants save companies more money than they cost?",
     "expected_sources": [],
-    "expected_answer": "Expected: the sources do not answer this.",
+    "expected_answer": "The sources give no cost comparison. The agile study says it supports a return on investment, but reports no costs. (Checked by keyword only.)",
     "split": "dev",
-    "checked_against_paper": false
+    "checked_against_paper": false,
+    "evidence": {}
   },
   {
     "id": "q15",
     "type": "gap",
     "question": "Which makes developers faster in a direct comparison, Copilot or Cursor?",
     "expected_sources": [],
-    "expected_answer": "Expected: no source compares them directly.",
+    "expected_answer": "No source compares them directly. (Checked by keyword only.)",
     "split": "test",
-    "checked_against_paper": false
+    "checked_against_paper": false,
+    "evidence": {}
   }
 ]
