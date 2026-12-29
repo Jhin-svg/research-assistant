@@ -63,18 +63,27 @@ is represented, which a comparison needs.
 
 ## Checker accuracy
 
-Tuning half, 50 claims with AI-drafted labels. A person labelled 20 claims from the
-final half without seeing the drafts, and 19 of the 20 labels matched.
+The checker was tuned on one half of 100 claims, then scored once on the other half.
 
-| Version | Bad citations missed | False alarms on good citations |
-|---|---|---|
-| First version | 0 of 25 | 4 of 25 |
-| + told the paper's short name | 0 of 25 | 1 of 25 |
+| Half | Version | Bad citations missed | False alarms on good citations |
+|---|---|---|---|
+| Tuning | first version | 0 of 25 | 4 of 25 |
+| Tuning | + told the paper's short name | 0 of 25 | 1 of 25 |
+| **Final** | **same, unchanged** | **0 of 26** | **2 of 24** |
 
-With 25 bad claims, missing none still allows a true miss rate of up to about 13%. Most
-of the bad claims were planted, and may be easier to spot than real mistakes. In a
-separate try with 8 planted bad claims, the first version missed one: a result credited
-to the wrong group of projects. The final half has not been scored yet.
+How far to trust this:
+
+- With 26 bad claims, missing none still allows a true miss rate of up to about 13%.
+- 23 of those 26 were planted by an AI model that also helped write the checker. Only 3
+  were mistakes from real answers, which may be harder to spot.
+- A person labelled 20 of the final claims without seeing the AI-drafted labels, and 19
+  of the 20 matched. The checker missed none of the 8 bad ones among them. The other 30
+  final labels are AI drafts.
+- One false alarm was a plain error: the checker said two numbers were not in the
+  passage when they were.
+- In a separate try with 8 planted bad claims, the first version missed one: a result
+  credited to the wrong group of projects.
+- Only claims are checked. The summaries that group them are not.
 
 ## Data
 
