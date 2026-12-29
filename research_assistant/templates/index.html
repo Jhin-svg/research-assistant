@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ question or "Research assistant" }}</title>
-  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -12,14 +11,19 @@
 
 {% macro ask_form() %}
 <form class="ask" action="{{ url_for('ask') }}" method="post">
-  <label for="question">Ask about AI coding assistants and productivity</label>
+  <fieldset class="where-from">
+    <legend>Answer from</legend>
+    <label><input type="radio" name="from" value="papers" {% if not web %}checked{% endif %}> <span>My {{ papers }} papers</span></label>
+    <label><input type="radio" name="from" value="web" {% if web %}checked{% endif %}> <span>Live web</span></label>
+  </fieldset>
+  <label class="ask-label" for="question"><span class="if-papers">Ask about AI coding assistants and productivity</span><span class="if-web">Ask about anything that public web pages cover</span></label>
   <div class="ask-row">
-    <textarea id="question" name="question" rows="1" maxlength="{{ max_question }}" required placeholder="Type a question"
-      {% if not result %}autofocus{% endif %}>{{ question }}</textarea>
+    <div class="grow" data-text="{{ question }}"><textarea id="question" name="question" rows="1" maxlength="{{ max_question }}" required placeholder="Type a question"
+      {% if not result %}autofocus{% endif %}>{{ question }}</textarea></div>
     <button type="submit">Ask</button>
   </div>
-  <p class="hint">A new question costs about half a cent. Saved ones are free.</p>
-  <p class="working" role="status" hidden><span>Reading the papers and checking each claim. This can take a minute.</span></p>
+  <p class="hint"><span class="if-papers">A new question costs about half a cent. Saved ones are free.</span><span class="if-web">A new question costs about 1 to 3 cents. Saved ones are free.</span></p>
+  <p class="working" role="status" hidden><span class="if-papers">Reading the papers and checking each claim. This can take a minute.</span><span class="if-web">Searching, reading pages and checking each claim. This can take two minutes.</span></p>
 </form>
 {% endmacro %}
 
@@ -45,6 +49,16 @@
 {% else %}
 <main class="result">
   <div class="findings">
+    {% if found %}
+    <div class="web-note">
+      <p><b>From {{ found.sources|length }} web page{{ "" if found.sources|length == 1 else "s" }} read on {{ found.date }}.</b> Nobody has vetted them, and the checker was only measured on research papers.</p>
+      <form class="again" action="{{ url_for('ask') }}" method="post">
+        <input type="hidden" name="question" value="{{ question }}">
+        <input type="hidden" name="from" value="web">
+        <button type="submit" name="again" value="1">Search the web again</button>
+      </form>
+    </div>
+    {% endif %}
     {% if result.total %}
     <p class="tally">
       {{ result.total }} claim{{ "" if result.total == 1 else "s" }} checked against {{ "its passage" if result.total == 1 else "their passages" }}:
@@ -57,6 +71,7 @@
     {% if result.unchecked %}
     <form class="again" action="{{ url_for('ask') }}" method="post">
       <input type="hidden" name="question" value="{{ question }}">
+      {% if web %}<input type="hidden" name="from" value="web">{% endif %}
       <button type="submit">Check the {{ result.unchecked }} unchecked</button>
     </form>
     {% endif %}
@@ -81,8 +96,8 @@
             <div class="words">{{ card.parts[0] }}{% if card.parts[1] %}<mark>{{ card.parts[1] }}</mark>{% endif %}{{ card.parts[2] }}</div>
             {% if not card.parts[1] %}<p class="missing">The quote is not in this passage: “{{ card.quote }}”</p>{% endif %}
             <p class="checker {{ card.css }}"><b>{{ card.verdict }}.</b> {{ card.reason }}</p>
-            <p class="link">{% if card.source.url %}<a href="{{ card.source.url }}" target="_blank" rel="noopener noreferrer">Open the paper on arXiv</a>{% endif %}
-              <span>{{ card.source.licence }}, passage {{ card.passage_id }}</span></p>
+            <p class="link">{% if card.source.url %}<a href="{{ card.source.url }}" target="_blank" rel="noopener noreferrer">{{ "Open the page" if web else "Open the paper on arXiv" }}</a>{% endif %}
+              <span>{{ card.source.licence ~ ", passage" if card.source.licence else "Passage" }} {{ card.passage_id }}</span></p>
           </article>
         </li>
         {% endfor %}
@@ -102,13 +117,23 @@
       <ul>{% for problem in result.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
     </section>
     {% endif %}
+    {% if found %}
+    <section class="group pages">
+      <h2>Pages read</h2>
+      <ul>{% for source in found.sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>{% endfor %}</ul>
+      {% if found.skipped %}
+      <h3>Found but not used</h3>
+      <ul>{% for page in found.skipped %}<li>{{ page.url }}<span>{{ page.reason }}</span></li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+    {% endif %}
   </div>
   {% if result.total %}<aside id="reader" aria-label="Source passage"></aside>{% endif %}
 </main>
 {% endif %}
 
 <footer>
-  <p>Answers use only {{ papers }} papers. The checker can be wrong, so read the passage before you rely on a claim.</p>
+  <p>{{ "Answers use only the web pages listed." if web and result else "Answers use only " ~ papers ~ " papers, or the web pages listed with them." }} The checker can be wrong, so read the passage before you rely on a claim.</p>
   <p>${{ "%.2f"|format(spent) }} of ${{ "%.0f"|format(budget) }} spent</p>
 </footer>
 </body>

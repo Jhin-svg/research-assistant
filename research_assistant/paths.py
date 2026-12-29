@@ -8,6 +8,7 @@ RAW = DATA / "raw"  # downloaded papers, never committed
 PASSAGES = DATA / "processed" / "passages.jsonl"  # never committed
 ANSWERS = DATA / "processed" / "answers"  # never committed
 CHECKS = DATA / "processed" / "checks"  # never committed
+WEB = DATA / "processed" / "web"  # pages found by live search, never committed
 
 
 def load_sources():

@@ -12,7 +12,7 @@ from threading import Timer
 import anthropic
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from . import answer, check, llm
+from . import answer, check, live, llm
 from .passages import load_passages
 from .paths import load_questions, load_sources
 from .search import Index
@@ -85,10 +85,12 @@ def view(result, checks, passages, sources):
 
 def explain(error):
     """What went wrong and what to do about it."""
-    if isinstance(error, SystemExit):
+    if isinstance(error, (SystemExit, live.NothingFound)):
         return str(error)
     if isinstance(error, anthropic.AuthenticationError):
         return "The API key was refused. Check the key in your .env file, then restart."
+    if isinstance(error, anthropic.BadRequestError) and "web search" in str(error).lower():
+        return "Web search is turned off for your API account. Turn it on in the Claude Console, under Settings, Capabilities."
     if isinstance(error, anthropic.APIConnectionError):
         return "Claude could not be reached. Check your internet connection and ask again."
     if isinstance(error, anthropic.RateLimitError):
@@ -122,7 +124,8 @@ def create_app(passages=None):
         return response
 
     def page(status=200, **values):
-        values = {"question": "", "result": None, "error": None, "examples": [], **values}
+        values = {"question": "", "result": None, "error": None, "examples": [], "web": False,
+                  "found": None, **values}
         return render_template("index.html", spent=llm.spent(), budget=llm.BUDGET,
                                papers=len(sources), max_question=MAX_QUESTION, **values), status
 
@@ -135,26 +138,44 @@ def create_app(passages=None):
         question = clean(request.args.get("q", ""))
         if not question:
             return home()
+        if request.args.get("from") == "web":
+            return from_web(question)
         saved = answer.saved_answer(question, index)
         if saved is None:
             return home(question=question)
         checks = check.check_claims(saved["claims"], passages, SavedOnly()) if saved["claims"] else {}
         return page(question=question, result=view(saved, checks, by_id, sources))
 
+    def from_web(question):
+        found = live.saved(question)
+        saved = answer.saved_answer(question, **live.answer_options(found)) if found else None
+        if saved is None:
+            return home(question=question, web=True)
+        pages, listed = found["passages"], found["sources"]
+        checks = check.check_claims(saved["claims"], pages, SavedOnly(), listed) if saved["claims"] else {}
+        shown = view(saved, checks, {p["id"]: p for p in pages}, {s["id"]: s for s in listed})
+        return page(question=question, web=True, found=found, result=shown)
+
     @app.post("/ask")
     def ask():
         question = clean(request.form.get("question", ""))
+        web = request.form.get("from") == "web"
         if not question:
-            return home(400, error="Type a question first.")
+            return home(400, web=web, error="Type a question first.")
         if len(question) > MAX_QUESTION:
-            return home(400, question=question, error=f"Keep the question under {MAX_QUESTION} characters.")
+            return home(400, question=question, web=web, error=f"Keep the question under {MAX_QUESTION} characters.")
         try:
-            result = answer.answer_question(question, index)
+            if web:
+                found = live.find_pages(question, again="again" in request.form)
+                result = answer.answer_question(question, **live.answer_options(found))
+                texts, listed = found["passages"], found["sources"]
+            else:
+                result, texts, listed = answer.answer_question(question, index), passages, None
             if result["claims"]:
-                check.check_claims(result["claims"], passages)
-        except (SystemExit, RuntimeError, ValueError, anthropic.APIError) as error:
-            return home(502, question=question, error=explain(error))
-        return redirect(url_for("start", q=question), code=303)
+                check.check_claims(result["claims"], texts, sources=listed)
+        except (SystemExit, live.NothingFound, RuntimeError, ValueError, anthropic.APIError) as error:
+            return home(502, question=question, web=web, error=explain(error))
+        return redirect(url_for("start", q=question, **({"from": "web"} if web else {})), code=303)
 
     return app
 

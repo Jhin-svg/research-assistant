@@ -50,9 +50,9 @@ SCHEMA = {
 }
 
 
-def paper_names():
+def paper_names(sources=None):
     """What the checker is told about each paper, such as "google-2024: How much..."."""
-    return {s["id"]: f"{s['id']}: {s['title']}" for s in load_sources()}
+    return {s["id"]: f"{s['id']}: {s['title']}" for s in sources or load_sources()}
 
 
 def quote_exists(quote, text):
@@ -81,10 +81,10 @@ def judge(claim, text, paper, client=None):
     return reply
 
 
-def check_claims(claims, passages, client=None):
+def check_claims(claims, passages, client=None, sources=None):
     """Return {claim number: {"verdict", "reason"}} for every claim."""
     known = {p["id"]: p for p in passages}
-    names = paper_names()
+    names = paper_names(sources)
     client = client or llm.make_client()
 
     def check(claim):

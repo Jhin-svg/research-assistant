@@ -47,11 +47,9 @@ const form = document.querySelector(".ask");
 const box = document.getElementById("question");
 
 function fit() {
-  box.style.height = "auto";
-  box.style.height = `${box.scrollHeight}px`;
+  box.parentElement.dataset.text = box.value;
 }
 box.addEventListener("input", fit);
-window.addEventListener("resize", fit);
 fit();
 
 box.addEventListener("keydown", (event) => {
@@ -77,3 +75,10 @@ window.addEventListener("pageshow", () => {
   form.querySelector(".hint").hidden = false;
   form.querySelector(".working").hidden = true;
 });
+// The smaller buttons ("Search the web again") also cost money, so they work once per click.
+for (const small of document.querySelectorAll(".again")) {
+  small.addEventListener("submit", () => {
+    const button = small.querySelector("button");
+    setTimeout(() => { button.disabled = true; button.textContent = "Working, please wait"; });
+  });
+}

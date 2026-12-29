@@ -5,9 +5,8 @@ nothing, and checks that each citation supports its claim.
 
 **Topic:** Do AI coding assistants make developers more productive?
 
-**Status:** keyword search works and is measured. A model turns the passages into
-claims with quotes, and each claim is checked twice. The checker's accuracy
-is measured below.
+It answers from 10 research papers, or from live web pages. The checker's accuracy was
+measured on the papers only (see below).
 
 ## Pipeline
 
@@ -35,6 +34,8 @@ python -m research_assistant.passages    # split them into passages
 python -m research_assistant.web                       # the web page, at http://127.0.0.1:8321
 python -m research_assistant.search "your question"
 python -m research_assistant.answer "your question"    # uses the API
+python -m research_assistant.answer --web "your question"   # searches the web, uses the API
+python -m research_assistant.live               # try the model on a planted page with a trick, uses the API
 python -m research_assistant.check              # try the checker on planted examples, uses the API
 python -m research_assistant.label              # label claims by hand, without seeing the drafts
 python -m research_assistant.evaluate_check     # compare the checker with the labels, uses the API
@@ -47,6 +48,23 @@ Answers are saved, so repeating a question is free. Model calls stop when the pr
 The web page runs only on your own computer. Opening a page never calls the model, only
 pressing a button does. It refuses requests from other websites, keeps the API key on the
 server side, and shows text from papers and models as plain text.
+
+## Live web search
+
+1. A model call with Claude's web search tool finds pages. Only their addresses are used,
+   and only addresses that were really in the search results.
+2. This computer downloads up to 5 of those pages and splits them into passages. The
+   search tool's own page text is encrypted, so quotes could not be checked against it.
+3. The same search, comparison and two checks run on the passages.
+
+Downloads are limited to public `https` addresses, checked again at every redirect, with
+limits on size and time. The model that reads the pages has no tools, so an instruction
+hidden in a page cannot trigger an action. It could still skew an answer.
+
+Limits: web pages are not vetted, the checker has not been measured on them, and pages
+that block downloads, need JavaScript or are PDFs are listed as not used. Each page is
+fetched once, when a question is asked. Cost: 1 cent per search, up to 2 per question,
+plus tokens.
 
 ## Search experiments
 

@@ -32,12 +32,23 @@ header, main, footer { width: 100%; max-width: 78rem; margin: 0 auto; padding-in
 header { padding-top: clamp(1.5rem, 5vh, 3rem); }
 .start header { padding-top: clamp(2.5rem, 13vh, 8rem); }
 .home { display: inline-block; margin-bottom: 1.25rem; }
-.ask label { display: block; color: var(--quiet); margin-bottom: 0.35rem; }
+.ask-label { display: block; color: var(--quiet); margin-bottom: 0.35rem; }
+.where-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; margin: 0 0 1.5rem; padding: 0; border: 0; }
+.where-from legend { float: left; padding: 0; margin-right: 1.5rem; color: var(--quiet); }
+.where-from label { cursor: pointer; font-weight: 600; }
+.where-from input { accent-color: var(--ink); width: 1.05rem; height: 1.05rem; margin: 0 0.25rem 0 0; vertical-align: -0.12rem; }
+.where-from input:checked + span { background: linear-gradient(var(--marker) 0 0) no-repeat 0 / 100% 100%; box-shadow: 0 0 0 0.12em var(--marker); }
+.ask:has([value="web"]:checked) .if-papers, .ask:not(:has([value="web"]:checked)) .if-web { display: none; }
 .ask-row { display: flex; align-items: flex-end; gap: 1rem; border-bottom: 3px solid var(--ink); padding-bottom: 0.6rem; }
-.ask textarea {
-  flex: 1; min-width: 0; border: 0; padding: 0; resize: none; overflow: hidden; background: none; color: inherit;
-  font: 600 clamp(1.5rem, 3.4vw, 2.5rem)/1.2 var(--ui); letter-spacing: -0.015em; field-sizing: content;
+/* An invisible copy of the question sits behind the box and gives it the right height. */
+.grow { flex: 1; min-width: 0; display: grid; }
+.grow::after { content: attr(data-text) " "; visibility: hidden; }
+.grow::after, .ask textarea {
+  grid-area: 1 / 1; min-width: 0; width: 100%; margin: 0; border: 0; padding: 0 0 0.08em;
+  font: 600 clamp(1.5rem, 3.4vw, 2.5rem)/1.25 var(--ui); letter-spacing: -0.015em;
+  white-space: pre-wrap; overflow-wrap: break-word;
 }
+.ask textarea { height: 100%; resize: none; overflow: hidden; background: none; color: inherit; }
 .ask textarea:focus { outline: none; }
 .ask textarea::placeholder { color: var(--quiet); opacity: 0.6; }
 .ask-row:focus-within { box-shadow: 0 4px 0 var(--marker); }
@@ -84,7 +95,7 @@ header { padding-top: clamp(1.5rem, 5vh, 3rem); }
 }
 .claim > button:hover { background: #ffffff80; }
 .claim:has(> [aria-expanded="true"]) { background: var(--sheet); box-shadow: inset 6px 0 0 var(--marker); }
-.from { font-weight: 600; line-height: 1.35; }
+.from { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .verdict { font-size: 0.92rem; font-weight: 600; text-align: right; }
 .good .verdict { color: var(--good); } .partly .verdict { color: var(--partly); }
 .bad .verdict { color: var(--bad); } .open .verdict { color: var(--quiet); }
@@ -95,6 +106,13 @@ header { padding-top: clamp(1.5rem, 5vh, 3rem); }
 .partly .reason { color: var(--partly); } .bad .reason { color: var(--bad); } .open .reason { color: var(--quiet); }
 .gaps li, .problems li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 .gaps ul, .problems ul { margin-top: 0.75rem; border-top: 1px solid var(--line); }
+
+.web-note { max-width: 44rem; margin-bottom: 1.5rem; padding-left: 0.9rem; border-left: 5px solid var(--partly); }
+.web-note .again button { padding: 0.4rem 1rem; }
+.pages h3 { margin-top: 1.5rem; font-size: 1rem; }
+.pages ul { margin-top: 0.6rem; border-top: 1px solid var(--line); }
+.pages li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.pages li span { display: block; font-size: 0.9rem; color: var(--quiet); }
 
 /* The source sheet */
 #reader { position: sticky; top: 1.5rem; }

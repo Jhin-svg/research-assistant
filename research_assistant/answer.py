@@ -1,7 +1,9 @@
 """Answer a question as separate claims, each tied to one passage.
 
 Run: python -m research_assistant.answer "your question"
+     python -m research_assistant.answer --web "your question"   (live web search)
      python -m research_assistant.answer --tuning     (all 10 tuning questions)
+     python -m research_assistant.answer --final      (the 5 held-out questions, to run once)
 
 The model fills in a form (SCHEMA) instead of writing an essay, so every claim can be
 checked. check.py then checks each one, and claims that fail are marked, never hidden.
@@ -93,7 +95,7 @@ def problems(answer, passages):
         if not numbers or not set(numbers) <= set(papers):
             found.append(f"finding without valid claims: {finding['summary']}")
         elif finding["kind"] in ("agree", "disagree") and len({papers[n] for n in numbers}) < 2:
-            found.append(f"'{finding['kind']}' needs two papers: {finding['summary']}")
+            found.append(f"'{finding['kind']}' needs two sources: {finding['summary']}")
     for number in sorted(set(papers) - used):
         found.append(f"claim {number} is not in any finding")
     return found
@@ -106,28 +108,28 @@ def make_prompt(question, passages, titles):
             + json.dumps(data, ensure_ascii=False, indent=1))
 
 
-def prepare(question, index):
+def prepare(question, index, sources=None, system=SYSTEM):
     """The passages, the prompt, and the file where this exact answer would be saved."""
     passages = index.search(question)
-    titles = {s["id"]: s["title"] for s in load_sources()}
+    titles = {s["id"]: s["title"] for s in sources or load_sources()}
     prompt = make_prompt(question, passages, titles)
-    settings = json.dumps([llm.FAST, SYSTEM, SCHEMA, prompt])
+    settings = json.dumps([llm.FAST, system, SCHEMA, prompt])
     return passages, prompt, ANSWERS / (hashlib.sha256(settings.encode()).hexdigest()[:16] + ".json")
 
 
-def saved_answer(question, index):
+def saved_answer(question, index, sources=None, system=SYSTEM):
     """The saved answer, or None. Never calls the model."""
-    path = prepare(question, index)[2]
+    path = prepare(question, index, sources, system)[2]
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def answer_question(question, index, client=None):
+def answer_question(question, index, client=None, sources=None, system=SYSTEM):
     """Return the filled-in form. Saved answers are reused for free."""
-    passages, prompt, path = prepare(question, index)
+    passages, prompt, path = prepare(question, index, sources, system)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     if passages:
-        reply = llm.ask_json(client or llm.make_client(), llm.FAST, SYSTEM, prompt, SCHEMA,
+        reply = llm.ask_json(client or llm.make_client(), llm.FAST, system, prompt, SCHEMA,
                              effort="medium", max_tokens=16000)
     else:
         reply = {"claims": [], "findings": [], "gaps": ["No passage matches this question."]}
@@ -155,9 +157,9 @@ def grouped(answer):
     return groups + ([(None, "", left_over)] if left_over else [])
 
 
-def show(answer, checks):
+def show(answer, checks, sources=None):
     """The answer as text. checks comes from check.check_claims."""
-    links = {s["id"]: s["url"] for s in load_sources()}
+    links = {s["id"]: s["url"] for s in sources or load_sources()}
 
     def show_claim(claim):
         link = links.get(claim["passage_id"].split(":")[0], "unknown source")
@@ -181,9 +183,30 @@ def show(answer, checks):
     return "\n".join(lines)
 
 
+def main_web(question):
+    from . import live  # live.py builds on this file
+
+    try:
+        found = live.find_pages(question)
+    except (live.NothingFound, RuntimeError) as problem:
+        sys.exit(str(problem))
+    answer = answer_question(question, **live.answer_options(found))
+    sources = found["sources"]
+    checks = check.check_claims(answer["claims"], found["passages"], sources=sources) if answer["claims"] else {}
+    print(show(answer, checks, sources))
+    print(f"\nWEB PAGES READ ON {found['date']}. Nobody has vetted them.")
+    print("\n".join(f"  {s['id']}  {s['url']}" for s in sources))
+    print("\n".join(f"  not used: {s['url']} ({s['reason']})" for s in found["skipped"]))
+    print(f"\nSpent on this project so far: ${llm.spent():.4f}")
+
+
 def main():
+    if sys.argv[1:2] == ["--web"] and sys.argv[2:]:
+        return main_web(" ".join(sys.argv[2:]))
     if sys.argv[1:] == ["--tuning"]:
         questions = [q["question"] for q in load_questions() if q["split"] == "dev"]
+    elif sys.argv[1:] == ["--final"]:
+        questions = [q["question"] for q in load_questions() if q["split"] == "test"]
     elif sys.argv[1:]:
         questions = [" ".join(sys.argv[1:])]
     else:

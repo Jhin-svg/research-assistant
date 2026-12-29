@@ -32,7 +32,7 @@ def test_good_form_has_no_problems():
 @pytest.mark.parametrize("claims, findings, message", [
     ([claim(1, "made-up:001")], [finding("single", 1)], "not given"),
     ([claim(1, "metr-2025:001")], [finding("single", 9)], "without valid claims"),
-    ([claim(1, "metr-2025:001"), claim(2, "metr-2025:001")], [finding("agree", 1, 2)], "two papers"),
+    ([claim(1, "metr-2025:001"), claim(2, "metr-2025:001")], [finding("agree", 1, 2)], "two sources"),
     ([claim(1, "metr-2025:001")], [], "not in any finding"),
     ([claim(1, "metr-2025:001")] * 2, [finding("single", 1)], "share a number"),
     ([claim(1, "metr-2025:001")], [finding("single", 1), finding("premise", 1)], "more than one"),

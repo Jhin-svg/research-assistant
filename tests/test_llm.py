@@ -17,7 +17,7 @@ class FakeClient:
         self.calls += 1
         return Obj(
             stop_reason=self.stop_reason,
-            usage=Obj(input_tokens=1_000_000, output_tokens=1_000_000),
+            usage=Obj(input_tokens=100_000, output_tokens=100_000),
             content=[Obj(type="thinking", thinking=""), Obj(type="text", text='{"ok": true}')],
         )
 
@@ -34,8 +34,8 @@ def ask(client):
 def test_cost_is_recorded_and_budget_stops_calls(monkeypatch):
     client = FakeClient()
     assert ask(client) == {"ok": True}
-    assert llm.spent() == pytest.approx(0.60)
-    monkeypatch.setattr(llm, "BUDGET", 0.50)
+    assert llm.spent() == pytest.approx(0.06)
+    monkeypatch.setattr(llm, "BUDGET", 0.05)
     with pytest.raises(SystemExit):
         ask(client)
     assert client.calls == 1
