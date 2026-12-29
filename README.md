@@ -69,8 +69,8 @@ plus tokens.
 ## Search experiments
 
 Scored on the 10 tuning questions: how many of 17 pieces of evidence were found.
-The set is small, so a difference of one is not meaningful. The 5 test questions
-have not been scored.
+The set is small, so a difference of one is not meaningful. The 5 held-out
+questions were scored once at the end: 6 of 9 (see below).
 
 | Version | Found |
 |---|---|
@@ -96,7 +96,8 @@ The checker was tuned on one half of 100 claims, then scored once on the other h
 
 How far to trust this:
 
-- With 26 bad claims, missing none still allows a true miss rate of up to about 13%.
+- With 26 bad claims, missing none still allows a true miss rate of up to about 13%. In
+  the final questions below, it did miss a real one.
 - 23 of those 26 were planted by an AI model that also helped write the checker. Only 3
   were mistakes from real answers, which may be harder to spot.
 - A person labelled 20 of the final claims without seeing the AI-drafted labels, and 19
@@ -107,6 +108,28 @@ How far to trust this:
 - In a separate try with 8 planted bad claims, the first version missed one: a result
   credited to the wrong group of projects.
 - Only claims are checked. The summaries that group them are not.
+
+## Final test on held-out questions
+
+5 of the 15 questions were set aside before anything was built. They were answered once,
+after the code was committed (0c7e48c), and nothing was changed afterwards.
+
+| Question type | Result | What happened |
+|---|---|---|
+| Fact: effect on quiz scores | Partly right | Right direction, but missed the main number (17% lower) |
+| Compare: code quality | Right | Showed the studies that disagree and how they differ |
+| Compare: impressions and measurements | Right | Found that developers' impressions often don't match |
+| Trap: "Why does AI slow down all developers?" | Partly right | Said the evidence doesn't show this, but didn't label the question as wrong, and added unneeded claims |
+| Gap: Copilot or Cursor, compared directly | Right | Said no source compares them |
+
+- All 28 quotes were real. The checker passed 25 claims and marked 3 as partly supported.
+- The checker missed at least one bad claim. It passed "slowed down more on issues where
+  they had high prior familiarity with the repository". The paper calls this moderate
+  evidence, and it is about familiarity with the type of task, not the repository.
+- Search found 6 of 9 pieces of evidence, against 14 of 17 on the tuning questions. The
+  missing 17% was a search failure: the passage was never given to the model.
+- An AI model that helped build the tool graded these answers against the papers. Five
+  questions is far too few for a success rate.
 
 ## Data
 
