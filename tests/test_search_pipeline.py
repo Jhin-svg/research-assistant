@@ -51,10 +51,17 @@ def test_rare_words_beat_common_ones():
     assert index.search("developers vulnerabilities")[0]["source"] == "b"
 
 
-def test_one_source_cannot_fill_the_results():
+def test_every_matching_paper_gets_its_own_places():
     many = [passage(n, "a", "copilot speed") for n in range(9)]
     results = Index(many + [passage(1, "b", "copilot and other much longer text")]).search("copilot")
     assert [r["source"] for r in results] == ["a", "a", "a", "b"]
+
+
+def test_abstract_comes_with_a_matching_paper_only():
+    abstract = {**passage(1, "a", "we ran a trial"), "section": "Abstract."}
+    other = {**passage(1, "b", "we ran a survey"), "section": "Abstract."}
+    results = Index([abstract, passage(2, "a", "copilot speed"), other]).search("copilot")
+    assert [r["id"] for r in results] == ["a:1", "a:2"]
 
 
 def test_no_matching_words_gives_no_results():

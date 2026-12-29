@@ -6,16 +6,20 @@ A passage scores higher when it contains the question's words, and:
 - rare words count for more than common ones (idf)
 - repeating a word helps less each time (K1)
 - long passages don't win just by being long (B)
+
+Each paper is searched separately. Ranking all papers in one list let papers that
+only mention a study push out the study itself.
 """
 import math
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 from .passages import load_passages
 
 K1 = 1.5
 B = 0.75
+PER_SOURCE = 3
 STOPWORDS = set(
     "a an and are as at be been but by can did do does for from had has have how if in "
     "into is it its more of on or than that the their them then there these they this to "
@@ -62,19 +66,29 @@ class Index:
                 total += self.idf[word] * count * (K1 + 1) / (count + K1 * length)
         return total
 
-    def search(self, question, k=8, max_per_source=3):
-        """Best k passages. The per-source limit stops one paper filling the list."""
+    def search(self, question, per_source=PER_SOURCE):
+        """Each paper's abstract plus its best matching passages.
+
+        Papers with no matching words are left out. The best match comes first.
+        """
         words = set(tokenize(question))
-        scored = [(self.score(words, i), i) for i in range(len(self.passages))]
-        results, used = [], Counter()
-        for score, i in sorted(scored, key=lambda pair: (-pair[0], pair[1])):
-            source = self.passages[i]["source"]
-            if score <= 0 or len(results) == k:
-                break
-            if used[source] < max_per_source:
-                used[source] += 1
-                results.append({**self.passages[i], "score": round(score, 2)})
-        return results
+        abstracts, matches = defaultdict(list), defaultdict(list)
+        for i, passage in enumerate(self.passages):
+            hit = {**passage, "score": round(self.score(words, i), 2)}
+            if passage["section"].lower().startswith("abstract"):
+                abstracts[passage["source"]].append(hit)
+            elif hit["score"] > 0:
+                matches[passage["source"]].append(hit)
+
+        papers = []
+        for source in dict.fromkeys(p["source"] for p in self.passages):
+            best = sorted(matches[source], key=lambda hit: -hit["score"])[:per_source]
+            hits = abstracts[source] + best
+            top = max((hit["score"] for hit in hits), default=0)
+            if top > 0:
+                papers.append((top, hits))
+        papers.sort(key=lambda paper: -paper[0])
+        return [hit for _, hits in papers for hit in hits]
 
 
 def main():

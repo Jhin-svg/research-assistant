@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 RAW = DATA / "raw"  # downloaded papers, never committed
 PASSAGES = DATA / "processed" / "passages.jsonl"  # never committed
+ANSWERS = DATA / "processed" / "answers"  # never committed
 
 
 def load_sources():

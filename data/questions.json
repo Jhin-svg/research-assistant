@@ -155,7 +155,8 @@
       ],
       "security-copilot-2023": [
         "27.3% of them contained security weaknesses",
-        "200 (27.3%)"
+        "200 (27.3%)",
+        "29.5% of Python and 24.2% of JavaScript"
       ]
     }
   },
@@ -252,7 +253,8 @@
       ],
       "security-copilot-2023": [
         "27.3% of them contained security weaknesses",
-        "200 (27.3%)"
+        "200 (27.3%)",
+        "29.5% of Python and 24.2% of JavaScript"
       ]
     }
   },
