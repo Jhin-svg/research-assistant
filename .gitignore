@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded paper text: some licences don't allow sharing altered copies
+data/raw/
+data/processed/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+.DS_Store

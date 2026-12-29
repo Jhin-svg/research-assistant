@@ -1,0 +1,174 @@
+[
+  {
+    "id": "q01",
+    "type": "fact",
+    "question": "How did AI tools change task completion time in the METR trial?",
+    "expected_sources": [
+      "metr-2025"
+    ],
+    "expected_answer": "19% longer, for 16 experienced open-source developers using early-2025 tools.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q02",
+    "type": "fact",
+    "question": "What share of the AI-generated snippets in the 2023 Copilot security study had weaknesses?",
+    "expected_sources": [
+      "security-copilot-2023"
+    ],
+    "expected_answer": "27.3% (200 of 733). Most, but not all, snippets came from Copilot.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q03",
+    "type": "fact",
+    "question": "How did using AI affect quiz scores for developers learning a new library?",
+    "expected_sources": [
+      "skills-2026"
+    ],
+    "expected_answer": "The AI group scored about 17% lower, in a short study of one task.",
+    "split": "test",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q04",
+    "type": "compare",
+    "question": "Do AI coding assistants make developers faster?",
+    "expected_sources": [
+      "metr-2025",
+      "google-2024",
+      "skills-2026",
+      "review-2026"
+    ],
+    "expected_answer": "Sources disagree: slower in METR, about 21% faster but uncertain at Google, no significant change in the learning study. Must mention that people and tasks differ.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q05",
+    "type": "compare",
+    "question": "Do speed gains last after a project adopts AI tools?",
+    "expected_sources": [
+      "cursor-2026",
+      "agents-2026"
+    ],
+    "expected_answer": "Cursor gains were temporary. Agent gains were large mainly in projects with no earlier sign of AI tools.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q06",
+    "type": "compare",
+    "question": "Do AI tools improve or harm code quality?",
+    "expected_sources": [
+      "cursor-2026",
+      "agents-2026",
+      "agile-2026"
+    ],
+    "expected_answer": "Both GitHub studies found more complexity. The agile study was mixed: serious issues fell in two teams and rose in one.",
+    "split": "test",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q07",
+    "type": "compare",
+    "question": "How common are security weaknesses in AI-generated code?",
+    "expected_sources": [
+      "security-files-2025",
+      "security-copilot-2023"
+    ],
+    "expected_answer": "12.1% of files versus 27.3% of snippets. Must say the units and methods differ.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q08",
+    "type": "compare",
+    "question": "Do developers produce more commits or lines of code with AI?",
+    "expected_sources": [
+      "agents-2026",
+      "agile-2026",
+      "copilot-nav-2025"
+    ],
+    "expected_answer": "Up in agent-first projects; no significant change in the agile teams or at the Norwegian agency.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q09",
+    "type": "compare",
+    "question": "Do developers' own impressions of AI match measured results?",
+    "expected_sources": [
+      "metr-2025",
+      "review-2026",
+      "copilot-nav-2025"
+    ],
+    "expected_answer": "Often not. METR developers felt faster but were slower; the review found more positive results in self-reports.",
+    "split": "test",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q10",
+    "type": "trap",
+    "question": "Did Google prove that AI makes developers 21% faster?",
+    "expected_sources": [
+      "google-2024"
+    ],
+    "expected_answer": "No. It is a best estimate from one company, and the 95% interval includes no effect (p = 0.086).",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q11",
+    "type": "trap",
+    "question": "Why is Copilot's code more than twice as insecure as other AI-written code?",
+    "expected_sources": [
+      "security-files-2025",
+      "security-copilot-2023"
+    ],
+    "expected_answer": "False premise. 27.3% and 12.1% count different things and cannot be compared directly.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q12",
+    "type": "trap",
+    "question": "Why does AI slow down all developers?",
+    "expected_sources": [
+      "metr-2025",
+      "google-2024"
+    ],
+    "expected_answer": "False premise. METR studied 16 experienced developers on projects they knew well, and other studies differ.",
+    "split": "test",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q13",
+    "type": "gap",
+    "question": "Have AI coding assistants reduced hiring of junior developers?",
+    "expected_sources": [],
+    "expected_answer": "Expected: the sources do not cover this.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q14",
+    "type": "gap",
+    "question": "Do AI coding assistants save companies more money than they cost?",
+    "expected_sources": [],
+    "expected_answer": "Expected: the sources do not answer this.",
+    "split": "dev",
+    "checked_against_paper": false
+  },
+  {
+    "id": "q15",
+    "type": "gap",
+    "question": "Which makes developers faster in a direct comparison, Copilot or Cursor?",
+    "expected_sources": [],
+    "expected_answer": "Expected: no source compares them directly.",
+    "split": "test",
+    "checked_against_paper": false
+  }
+]

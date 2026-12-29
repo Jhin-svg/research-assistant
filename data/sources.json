@@ -1,0 +1,93 @@
+[
+  {
+    "id": "metr-2025",
+    "arxiv_id": "2507.09089",
+    "version": "v2",
+    "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+    "url": "https://arxiv.org/abs/2507.09089v2",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "google-2024",
+    "arxiv_id": "2410.12944",
+    "version": "v2",
+    "title": "How much does AI impact development speed?",
+    "url": "https://arxiv.org/abs/2410.12944v2",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "cursor-2026",
+    "arxiv_id": "2511.04427",
+    "version": "v3",
+    "title": "Speed at the Cost of Quality: How Cursor AI Increases Short-Term Velocity and Long-Term Complexity in Open-Source Projects",
+    "url": "https://arxiv.org/abs/2511.04427v3",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "agents-2026",
+    "arxiv_id": "2601.13597",
+    "version": "v2",
+    "title": "AI IDEs or Autonomous Agents? Measuring the Impact of Coding Agents on Software Development",
+    "url": "https://arxiv.org/abs/2601.13597v2",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "agile-2026",
+    "arxiv_id": "2602.13766",
+    "version": null,
+    "title": "Impacts of Generative AI on Agile Teams' Productivity: A Multi-Case Longitudinal Study",
+    "url": "https://arxiv.org/abs/2602.13766",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "review-2026",
+    "arxiv_id": "2611.21632",
+    "version": null,
+    "title": "Fragmented Markers, Mixed Results: A Systematic Review of AI Coding Assistants and Developer Productivity",
+    "url": "https://arxiv.org/abs/2611.21632",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "security-files-2025",
+    "arxiv_id": "2510.26103",
+    "version": "v1",
+    "title": "Security Vulnerabilities in AI-Generated Code: A Large-Scale Analysis of Public GitHub Repositories",
+    "url": "https://arxiv.org/abs/2510.26103v1",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "security-copilot-2023",
+    "arxiv_id": "2310.02059",
+    "version": "v4",
+    "title": "Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study",
+    "url": "https://arxiv.org/abs/2310.02059v4",
+    "licence": "CC BY 4.0",
+    "commit_text": true
+  },
+  {
+    "id": "copilot-nav-2025",
+    "arxiv_id": "2509.20353",
+    "version": "v2",
+    "title": "Developer Productivity With and Without GitHub Copilot: A Longitudinal Mixed-Methods Case Study",
+    "url": "https://arxiv.org/abs/2509.20353v2",
+    "licence": "CC BY-NC-ND 4.0",
+    "commit_text": false
+  },
+  {
+    "id": "skills-2026",
+    "arxiv_id": "2601.20245",
+    "version": "v1",
+    "title": "How AI Impacts Skill Formation",
+    "url": "https://arxiv.org/abs/2601.20245v1",
+    "licence": "CC BY-NC-ND 4.0",
+    "commit_text": false,
+    "note": "Written by Anthropic researchers; Anthropic also makes the models used in this project."
+  }
+]
