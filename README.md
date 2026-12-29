@@ -3,6 +3,8 @@
 Answers a question from several sources, shows where they agree, disagree or say
 nothing, and checks that each citation supports its claim.
 
+![An answer with its claims on the left and the source passage on the right, with the quoted words highlighted](screenshot.png)
+
 **Topic:** Do AI coding assistants make developers more productive?
 
 It answers from 10 research papers, or from live web pages. The checker's accuracy was
