@@ -3,14 +3,15 @@
 Run: python -m research_assistant.answer "your question"
      python -m research_assistant.answer --tuning     (all 10 tuning questions)
 
-The model fills in a form (SCHEMA) instead of writing an essay, so code can check
-every claim. Quotes are NOT checked yet: that is the citation checker's job.
+The model fills in a form (SCHEMA) instead of writing an essay, so every claim can be
+checked. check.py then checks each one, and claims that fail are marked, never hidden.
 """
 import hashlib
 import json
 import sys
+from collections import Counter
 
-from . import llm
+from . import check, llm
 from .passages import load_passages
 from .paths import ANSWERS, load_questions, load_sources
 from .search import Index
@@ -130,13 +131,17 @@ LABELS = {"premise": "PROBLEM WITH THE QUESTION", "disagree": "SOURCES DISAGREE"
           "agree": "SOURCES AGREE", "single": "ONE SOURCE ONLY"}
 
 
-def show(answer):
+def show(answer, checks):
+    """The answer as text. checks comes from check.check_claims."""
     links = {s["id"]: s["url"] for s in load_sources()}
     claims = {c["number"]: c for c in answer["claims"]}
 
     def show_claim(claim):
         link = links.get(claim["passage_id"].split(":")[0], "unknown source")
-        return (f"  [{claim['number']}] {claim['claim']}\n"
+        result = checks[claim["number"]]
+        good = result["verdict"] == check.SUPPORTED
+        mark = "SUPPORTED" if good else f"!! {result['verdict'].upper()}: {result['reason']}"
+        return (f"  [{claim['number']}] {claim['claim']}\n      {mark}\n"
                 f"      \"{claim['quote']}\"\n"
                 f"      {claim['passage_id']}  {link}")
 
@@ -144,7 +149,11 @@ def show(answer):
     used = set()
     for finding in sorted(answer["findings"], key=lambda f: KINDS.index(f["kind"])):
         lines.append(f"\n{LABELS[finding['kind']]}: {finding['summary']}")
-        lines += [show_claim(claims[n]) for n in finding["claim_numbers"] if n in claims]
+        numbers = [n for n in finding["claim_numbers"] if n in claims]
+        failed = [str(n) for n in numbers if checks[n]["verdict"] != check.SUPPORTED]
+        if failed:
+            lines.append(f"  !! Be careful: this relies on claims that failed the check: {', '.join(failed)}")
+        lines += [show_claim(claims[n]) for n in numbers]
         used.update(finding["claim_numbers"])
     left_over = [claim for number, claim in claims.items() if number not in used]
     if left_over:  # never hide a claim the model forgot to group
@@ -152,7 +161,7 @@ def show(answer):
         lines += [show_claim(claim) for claim in left_over]
     lines += [f"\nNOT FOUND IN THE PASSAGES SEARCHED: {gap}" for gap in answer["gaps"]]
     lines += [f"\nWARNING: {problem}" for problem in answer["problems"]]
-    lines.append("\nQuotes and claims have not been checked yet.")
+    lines.append("\nClaims were checked against their passages. The summaries above them were not.")
     return "\n".join(lines)
 
 
@@ -163,9 +172,15 @@ def main():
         questions = [" ".join(sys.argv[1:])]
     else:
         sys.exit('Usage: python -m research_assistant.answer "your question"')
-    index = Index(load_passages())
+    passages = load_passages()
+    index = Index(passages)
+    totals = Counter()
     for question in questions:
-        print(show(answer_question(question, index)), flush=True)
+        answer = answer_question(question, index)
+        checks = check.check_claims(answer["claims"], passages) if answer["claims"] else {}
+        totals.update(result["verdict"] for result in checks.values())
+        print(show(answer, checks), flush=True)
+    print("\nAll claims:", ", ".join(f"{n} {verdict}" for verdict, n in totals.most_common()))
     print(f"\nSpent on this project so far: ${llm.spent():.4f}")
 
 

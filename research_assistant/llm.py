@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+from threading import Lock
 
 import anthropic
 from dotenv import load_dotenv
@@ -12,12 +13,13 @@ FAST = "claude-haiku-5-5"
 PRICES = {FAST: (0.10, 0.50)}  # dollars per million tokens: input, output
 BUDGET = 10.00  # dollars, for the whole project
 SPEND = DATA / "processed" / "spend.jsonl"  # one line per call, never committed
+SPEND_LOCK = Lock()  # the checker makes several calls at once
 
 
 def spent():
     if not SPEND.exists():
         return 0.0
-    with SPEND.open(encoding="utf-8") as lines:
+    with SPEND_LOCK, SPEND.open(encoding="utf-8") as lines:
         return sum(json.loads(line)["dollars"] for line in lines)
 
 
@@ -25,7 +27,7 @@ def record(model, usage):
     price_in, price_out = PRICES[model]
     dollars = (usage.input_tokens * price_in + usage.output_tokens * price_out) / 1e6
     SPEND.parent.mkdir(parents=True, exist_ok=True)
-    with SPEND.open("a", encoding="utf-8") as out:
+    with SPEND_LOCK, SPEND.open("a", encoding="utf-8") as out:
         out.write(json.dumps({
             "model": model, "input": usage.input_tokens,
             "output": usage.output_tokens, "dollars": dollars,

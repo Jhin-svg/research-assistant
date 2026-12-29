@@ -6,16 +6,17 @@ nothing, and checks that each citation supports its claim.
 **Topic:** Do AI coding assistants make developers more productive?
 
 **Status:** keyword search works and is measured. A model turns the passages into
-claims with quotes. The quotes are not checked yet.
+claims with quotes, and each claim is checked twice. The checker's accuracy
+is measured below.
 
-## Planned pipeline
+## Pipeline
 
 1. **Search:** find the most relevant passages with keyword search.
 2. **Write:** a model turns those passages into claims, each with an exact quote.
 3. **Check the quote:** code confirms the quote is in the source.
 4. **Check the meaning:** a separate model call sees only the claim and the
    passage, and judges whether the claim is supported.
-5. **Show:** unsupported claims are removed or clearly marked.
+5. **Show:** claims that fail a check are clearly marked, never hidden.
 
 ## Setup
 
@@ -33,6 +34,9 @@ python -m research_assistant.passages    # split them into passages
 ```
 python -m research_assistant.search "your question"
 python -m research_assistant.answer "your question"    # uses the API
+python -m research_assistant.check              # try the checker on planted examples, uses the API
+python -m research_assistant.label              # label claims by hand, without seeing the drafts
+python -m research_assistant.evaluate_check     # compare the checker with the labels, uses the API
 python -m research_assistant.evaluate_search    # score search on the tuning questions
 python -m pytest
 ```
@@ -57,10 +61,34 @@ Most of the last gain comes from reading more text, as the row above it shows. T
 per-paper version was chosen because it also guarantees that every matching paper
 is represented, which a comparison needs.
 
+## Checker accuracy
+
+Tuning half, 50 claims with AI-drafted labels. A person labelled 20 claims from the
+final half without seeing the drafts, and 19 of the 20 labels matched.
+
+| Version | Bad citations missed | False alarms on good citations |
+|---|---|---|
+| First version | 0 of 25 | 4 of 25 |
+| + told the paper's short name | 0 of 25 | 1 of 25 |
+
+With 25 bad claims, missing none still allows a true miss rate of up to about 13%. Most
+of the bad claims were planted, and may be easier to spot than real mistakes. In a
+separate try with 8 planted bad claims, the first version missed one: a result credited
+to the wrong group of projects. The final half has not been scored yet.
+
 ## Data
 
 - `data/sources.json`: the 10 papers, with links and licences. Paper text is
   downloaded locally and is not stored in this repository.
+- `data/checker_examples.json`: planted right and wrong claims for a quick look at
+  the checker. They are not the hand-labelled accuracy test.
+- `data/claims.json`: 100 claims for the accuracy test. A third were written by the
+  model in real answers, the rest on purpose, many of them wrong. No passage is in both
+  the tuning half and the final half.
+- `data/labels_draft.json`: labels for all 100 claims, drafted by an AI model that also
+  helped write the checker and the planted claims. They are not independent evidence.
+- `data/labels.json`: hand labels, made without seeing the drafts, who wrote a claim or
+  what the checker said. They replace the drafts where they exist.
 - `data/questions.json`: 15 test questions. Those with `"split": "test"` are kept
   for final testing and are not used for tuning. `evidence` lists quotes from each
   paper that would answer the question. Questions with no evidence are ones the

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from research_assistant import answer, llm
+from research_assistant import check as checker
 from research_assistant.search import Index
 
 PASSAGES = [
@@ -56,7 +57,7 @@ def test_answers_are_saved_and_shown(tmp_path, monkeypatch):
     first = answer.answer_question("Is AI slower?", index, client="fake")
     assert answer.answer_question("Is AI slower?", index, client="fake") == first
     assert len(calls) == 1
-    text = answer.show(first)
+    text = answer.show(first, {1: {"verdict": checker.SUPPORTED, "reason": ""}})
     assert "ONE SOURCE ONLY" in text and "SEARCHED: g" in text and "arxiv.org" in text
 
 
@@ -68,4 +69,11 @@ def test_no_matching_passages_makes_no_call(tmp_path, monkeypatch):
 
 def test_claims_without_a_finding_are_still_shown():
     form = {"claims": [claim(7, "metr-2025:001")], "findings": [], "gaps": [], "problems": []}
-    assert "[7] c" in answer.show({"question": "q?", **form})
+    assert "[7] c" in answer.show({"question": "q?", **form}, {7: {"verdict": checker.NOT, "reason": "r"}})
+
+
+def test_failed_claims_are_marked_not_hidden():
+    form = {"claims": [claim(1, "metr-2025:001")], "findings": [finding("single", 1)],
+            "gaps": [], "problems": []}
+    text = answer.show({"question": "q?", **form}, {1: {"verdict": checker.NOT, "reason": "wrong way"}})
+    assert "[1] c" in text and "!! NOT SUPPORTED: wrong way" in text and "Be careful" in text
